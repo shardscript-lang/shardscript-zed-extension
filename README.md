@@ -23,9 +23,29 @@ Official [Zed](https://zed.dev) editor extension for the **ShardScript** program
 - **Bracket Matching & Indentation**: Auto-indent on `{`, outdent on `}`, matching parentheses and brackets.
 - **Runnables**: Quick execution detection for `func Main()` entry points.
 
-## Requirements & Building the LSP Server
+## Requirements
 
-The LSP server is built from the `shardscript-lsp` repository. It links dynamically against the ShardScript core library (`libShardScript.dll` on Windows, `libShardScript.so` on Linux), which must be available next to `lsp.exe`:
+The extension needs two components:
+
+1. The **ShardScript language server** (`ss-lsp` / `lsp`), from the
+   [shardscript-lsp](https://github.com/shardscript-lang/shardscript-lsp)
+   releases.
+2. The **ShardScript toolchain** (interpreter, `libShardScript`, and framework
+   libraries), from the
+   [ShardScript](https://github.com/shardscript-lang/ShardScript) releases.
+
+The toolchain is required both because the server links dynamically against
+`libShardScript` and because the interpreter is used to run scripts. If the
+toolchain is already installed elsewhere, point one of `SHARDSCRIPT`, `SSPATH`,
+`SHARDSCRIPTPATH`, or `SHARDSCRIPT_PATH` at its interpreter, its `bin`
+directory, or its root.
+
+If either component is missing, the extension downloads the matching latest
+release into its working directory on first use.
+
+### Building from source (optional)
+
+The LSP server is built from `shardscript-lsp`:
 
 ```powershell
 # From the root of shardscript-lsp:
@@ -33,7 +53,41 @@ cmake -B build -G Ninja
 ninja -C build lsp
 ```
 
-The resulting executable is at `build/bin/lsp.exe`, with `libShardScript.dll` copied beside it by the build. If CMake cannot find the ShardScript build, pass `-DSHARDSCRIPT_LIB_DIR=<ShardScript build>/bin`.
+If CMake cannot find the ShardScript build, pass
+`-DSHARDSCRIPT_LIB_DIR=<ShardScript build>/bin`.
+
+## Running scripts
+
+Zed extensions cannot bind `F5` themselves. The extension tags runnable `Main`
+functions with `shardscript`; add a task with that tag and bind it to `F5` in
+your keymap:
+
+```json
+// tasks.json
+[
+  {
+    "label": "Run ShardScript file",
+    "command": "shard",
+    "args": ["$ZED_FILE"],
+    "cwd": "$ZED_DIRNAME",
+    "tags": ["shardscript"]
+  }
+]
+```
+
+```json
+// keymap.json
+{
+  "context": "Workspace",
+  "bindings": {
+    "f5": ["task::Spawn", { "task_name": "Run ShardScript file" }]
+  }
+}
+```
+
+If `shard` is not on `PATH`, use your toolchain environment variable in
+`command` (for example `$SHARDSCRIPT/shard` when `SHARDSCRIPT` points at the
+toolchain's `bin` directory).
 
 ## Installation in Zed
 
@@ -44,7 +98,8 @@ The resulting executable is at `build/bin/lsp.exe`, with `libShardScript.dll` co
    ```
    D:\repos\Rikitav\shardscript-zed-extension
    ```
-5. Ensure `lsp.exe` (with `libShardScript.dll` beside it) is either:
+5. If you already have a server binary, you can point Zed at it in
+   `settings.json` (otherwise the extension installs the latest releases):
    - In your system `PATH`, OR
    - Located at `D:\repos\Rikitav\shardscript-lsp\build\bin\lsp.exe`, OR
    - Configured in your Zed `settings.json`:

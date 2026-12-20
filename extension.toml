@@ -4,7 +4,7 @@ version = "0.1.0"
 schema_version = 1
 authors = ["Rikitav"]
 description = "ShardScript language support, semantic highlighting, and LSP integration for Zed"
-repository = "https://github.com/Rikitav/shardscript-zed-extension"
+repository = "https://github.com/shardscript-lang/shardscript-zed-extension"
 languages = ["languages/shardscript"]
 
 [lib]
@@ -21,3 +21,13 @@ languages = ["ShardScript"]
 
 [language_servers.shardscript-lsp.language_ids]
 "ShardScript" = "shard"
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["shardscript-lang", "ShardScript", "releases", "**"]
+
+[[capabilities]]
+kind = "download_file"
+host = "github.com"
+path = ["shardscript-lang", "shardscript-lsp", "releases", "**"]
