@@ -1,0 +1,88 @@
+name: Sync tree-sitter grammar
+
+on:
+  repository_dispatch:
+    types: [tree-sitter-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-grammar
+  cancel-in-progress: false
+
+env:
+  GRAMMAR_REPO: shardscript-lang/shardscript-tree-sitter
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve grammar HEAD
+        id: grammar
+        run: |
+          sha="$(git ls-remote "https://github.com/${GRAMMAR_REPO}" HEAD | cut -f1)"
+          if [ -z "$sha" ]; then
+            echo "Failed to resolve HEAD of ${GRAMMAR_REPO}" >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Grammar HEAD: $sha"
+
+      - name: Sync highlights.scm
+        run: |
+          curl -fsSL \
+            "https://raw.githubusercontent.com/${GRAMMAR_REPO}/${{ steps.grammar.outputs.sha }}/queries/highlights.scm" \
+            -o languages/shardscript/highlights.scm
+
+      - name: Update grammar rev in extension.toml
+        env:
+          GRAMMAR_SHA: ${{ steps.grammar.outputs.sha }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import re
+          import sys
+
+          sha = os.environ["GRAMMAR_SHA"]
+          path = pathlib.Path("extension.toml")
+          lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+
+          section = None
+          updated = False
+          for index, line in enumerate(lines):
+              stripped = line.strip()
+              header = re.match(r"^\[([^\]]+)\]", stripped)
+              if header:
+                  section = f"[{header.group(1)}]"
+              elif section == "[grammars.shardscript]" and re.match(r"^\s*rev\s*=", line):
+                  lines[index] = re.sub(r'"[^"]*"', f'"{sha}"', line, count=1)
+                  updated = True
+
+          if not updated:
+              sys.exit("Could not find [grammars.shardscript].rev in extension.toml")
+
+          path.write_text("".join(lines), encoding="utf-8")
+          print(f"Pinned grammar rev to {sha}")
+          PY
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- extension.toml languages/shardscript/highlights.scm; then
+            echo "Already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add extension.toml languages/shardscript/highlights.scm
+          git commit -m "chore: sync tree-sitter grammar to ${{ steps.grammar.outputs.sha }}"
+
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"

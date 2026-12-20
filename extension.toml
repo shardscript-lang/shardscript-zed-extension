@@ -1,0 +1,23 @@
+id = "shardscript"
+name = "ShardScript"
+version = "0.1.0"
+schema_version = 1
+authors = ["Rikitav"]
+description = "ShardScript language support, semantic highlighting, and LSP integration for Zed"
+repository = "https://github.com/Rikitav/shardscript-zed-extension"
+languages = ["languages/shardscript"]
+
+[lib]
+kind = "Rust"
+version = "0.7.0"
+
+[grammars.shardscript]
+repository = "https://github.com/shardscript-lang/shardscript-tree-sitter"
+rev = "09037c9ab0dc476c9dc301046f7809e1aaf064cf"
+
+[language_servers.shardscript-lsp]
+name = "ShardScript LSP"
+languages = ["ShardScript"]
+
+[language_servers.shardscript-lsp.language_ids]
+"ShardScript" = "shard"

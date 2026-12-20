@@ -1,0 +1,16 @@
+name = "ShardScript"
+grammar = "shardscript"
+path_suffixes = ["shard"]
+line_comments = ["// "]
+block_comment = ["/*", "*/"]
+word_characters = ["_"]
+
+brackets = [
+    { start = "{", end = "}", close = true, newline = true },
+    { start = "[", end = "]", close = true, newline = false },
+    { start = "(", end = ")", close = true, newline = false },
+    { start = "\"", end = "\"", close = true, newline = false },
+    { start = "'", end = "'", close = true, newline = false }
+]
+
+autoclose_before = ";:.,=}])> \n\t"
