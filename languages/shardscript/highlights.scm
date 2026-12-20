@@ -4,6 +4,8 @@
 ; appears LATER in this file wins. Keep the broad `(identifier) @variable`
 ; fallback first and put the most specific patterns (calls, declarations)
 ; last, otherwise the fallback would paint over every capture.
+;
+; This file is also synced into editor extensions (e.g. shardscript-zed-extension).
 
 ; Broadest fallback: any bare identifier is a variable unless something below
 ; claims it as a type, property, namespace, function or keyword.
