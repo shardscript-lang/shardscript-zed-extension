@@ -13,7 +13,7 @@ version = "0.7.0"
 
 [grammars.shardscript]
 repository = "https://github.com/shardscript-lang/shardscript-tree-sitter"
-rev = "80f1c9a32f9b963de139da2f1b529620a2158ba7"
+rev = "13dcaed756e8107ef7826b7fc0c5986297088e50"
 
 [language_servers.shardscript-lsp]
 name = "ShardScript LSP"

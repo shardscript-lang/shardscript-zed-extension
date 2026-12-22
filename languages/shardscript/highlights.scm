@@ -41,6 +41,7 @@
   "return"
   "if"
   "unless"
+  "then"
   "else"
   "while"
   "until"
